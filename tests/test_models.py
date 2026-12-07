@@ -596,7 +596,7 @@ def test_gcvit_batch_consistency():
 
 
 @pytest.mark.base
-@pytest.mark.parametrize('model_name', ['resnet18', 'resnet50d', 'convnext_atto'])
+@pytest.mark.parametrize('model_name', ['resnet18', 'resnet50d', 'convnext_atto', 'test_vit'])
 def test_features_only_grad_checkpointing_backward(model_name):
     # backbones built with features_only=True are trained with gradient checkpointing in detection/segmentation
     # pipelines; backward must work and give the same gradients as without checkpointing
@@ -611,6 +611,15 @@ def test_features_only_grad_checkpointing_backward(model_name):
     assert len(grads[0]) == len(grads[1])
     for g0, g1 in zip(*grads):
         torch.testing.assert_close(g1, g0)
+
+
+@pytest.mark.base
+def test_feature_getter_net_grad_checkpointing():
+    # FeatureGetterNet wraps the whole model (ViT etc.), the setting has to reach the wrapped model's blocks
+    model = create_model('test_vit', pretrained=False, features_only=True)
+    for enable in (True, False):
+        model.set_grad_checkpointing(enable)
+        assert model.model.grad_checkpointing is enable
 
 
 @pytest.mark.base

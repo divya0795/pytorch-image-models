@@ -487,6 +487,10 @@ class FeatureGetterNet(nn.ModuleDict):
         self.output_fmt = Format(output_fmt)
         self.norm = norm
 
+    def set_grad_checkpointing(self, enable: bool = True):
+        # the wrapped model is called whole via forward_intermediates(), it does its own checkpointing
+        self.model.set_grad_checkpointing(enable)
+
     def forward(self, x):
         features = self.model.forward_intermediates(
             x,
